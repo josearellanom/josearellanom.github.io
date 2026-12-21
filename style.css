@@ -24,7 +24,7 @@
   --teal:    #1f8a80;
   --coral:   #d65f4b;
   --amber-soft: #f1c879;
-  --ball:    #d7e33f;  /* the tennis ball circling the photo */
+  --ball:    #cfd27c;  /* the tennis ball swinging over the photo */
 
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans:  "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -53,7 +53,7 @@
     --teal:    #4fb8ac;
     --coral:   #e57c69;
     --amber-soft: #8a6a2c;
-    --ball:    #c5d13a;
+    --ball:    #a9ad62;
   }
 }
 :root[data-theme="dark"] {
@@ -71,7 +71,7 @@
   --teal:    #4fb8ac;
   --coral:   #e57c69;
   --amber-soft: #8a6a2c;
-  --ball:    #c5d13a;
+  --ball:    #a9ad62;
 }
 :root { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -270,8 +270,8 @@ main { padding: 3.5rem 0 4rem; }
   justify-self: center;
   display: flex;
   align-items: flex-end;
-  --rx: 6rem;                  /* how far the ball swings left and right of the head */
-  --ry: 5.6rem;                /* ...and how high above the head it goes */
+  --rx: 6.3rem;                /* how far the ball swings left and right of the head */
+  --ry: 7rem;                  /* ...and how high above the head it goes (clear of the hair) */
 }
 .figure img {
   position: relative;
@@ -603,7 +603,7 @@ main { padding: 3.5rem 0 4rem; }
     padding-top: 2.5rem;
   }
   .hero-text { padding-bottom: 2.5rem; }
-  .figure { justify-self: start; --rx: 4.2rem; --ry: 3.9rem; }
+  .figure { justify-self: start; --rx: 4.7rem; --ry: 5.4rem; }
   .figure img { width: 14rem; }
   .ball { width: 1.8rem; height: 1.8rem; left: calc(48% - 0.9rem); top: calc(18% - 0.9rem); }
   .rows { grid-template-columns: 1fr; }
