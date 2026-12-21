@@ -23,7 +23,8 @@
   --amber:   #df9a2b;
   --teal:    #1f8a80;
   --coral:   #d65f4b;
-  --amber-soft: #f1c879; /* the tennis ball next to the photo */
+  --amber-soft: #f1c879;
+  --ball:    #d7e33f;  /* the tennis ball circling the photo */
 
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --sans:  "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -52,6 +53,7 @@
     --teal:    #4fb8ac;
     --coral:   #e57c69;
     --amber-soft: #8a6a2c;
+    --ball:    #c5d13a;
   }
 }
 :root[data-theme="dark"] {
@@ -69,6 +71,7 @@
   --teal:    #4fb8ac;
   --coral:   #e57c69;
   --amber-soft: #8a6a2c;
+  --ball:    #c5d13a;
 }
 :root { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -261,33 +264,70 @@ main { padding: 3.5rem 0 4rem; }
 /* The cut-out photo stands on the bottom edge of the blue band */
 .figure {
   position: relative;
+  isolation: isolate;          /* lets the ball pass behind the photo */
   margin: 0;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: center;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  --rx: 6.6rem;                /* how far the ball swings left and right of the head */
+  --ry: 7.25rem;               /* ...and up and down: behind the hair at the top, in front of the collar at the bottom */
+  --oy: 1.75rem;               /* shifts the loop down so the front pass clears the face */
 }
 .figure img {
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 100%;
-  max-width: 20rem;
+  width: 20rem;
+  max-width: 100%;
   height: auto;
 }
-.ball {                      /* small tennis ball: secretly a link to the tennis game */
+.ball {                      /* tennis ball orbiting the head: secretly a link to the tennis game */
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   width: 2.6rem;
   height: 2.6rem;
   border-radius: 50%;
-  background-color: var(--amber-soft);
+  background-color: var(--ball);
   /* the two white seam lines of a tennis ball */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' opacity='0.9'%3E%3Cpath d='M15 4 C30 18 30 46 15 60'/%3E%3Cpath d='M49 4 C34 18 34 46 49 60'/%3E%3C/g%3E%3C/svg%3E");
   background-size: cover;
-  right: 0;
-  top: 2.5rem;
+  box-shadow: 0 2px 6px rgba(20, 30, 45, 0.25);
+  left: calc(48% - 1.3rem);    /* centred just below the middle of the head (48% across, 20% down the photo) */
+  top: calc(20% - 1.3rem);
   transition: transform 0.2s ease;
-  animation: ball-float 4s ease-in-out infinite;   /* slow, gentle bob */
+  animation: ball-orbit 5.5s linear infinite, ball-spin 1.4s linear infinite;
 }
-.ball:hover { transform: scale(1.12) rotate(20deg); }
+.ball:hover { transform: scale(1.25); }
+@keyframes ball-spin { to { rotate: 360deg; } }
+@keyframes ball-orbit {
+  0.00% { translate: calc(var(--rx) * 0.000) calc(var(--oy) + var(--ry) * 1.000); z-index: 3; }
+  4.17% { translate: calc(var(--rx) * 0.259) calc(var(--oy) + var(--ry) * 0.966); z-index: 3; }
+  8.33% { translate: calc(var(--rx) * 0.500) calc(var(--oy) + var(--ry) * 0.866); z-index: 3; }
+  12.50% { translate: calc(var(--rx) * 0.707) calc(var(--oy) + var(--ry) * 0.707); z-index: 3; }
+  16.67% { translate: calc(var(--rx) * 0.866) calc(var(--oy) + var(--ry) * 0.500); z-index: 3; }
+  20.83% { translate: calc(var(--rx) * 0.966) calc(var(--oy) + var(--ry) * 0.259); z-index: 3; }
+  25.00% { translate: calc(var(--rx) * 1.000) calc(var(--oy) + var(--ry) * 0.000); z-index: 3; }
+  29.17% { translate: calc(var(--rx) * 0.966) calc(var(--oy) + var(--ry) * -0.259); z-index: 0; }
+  33.33% { translate: calc(var(--rx) * 0.866) calc(var(--oy) + var(--ry) * -0.500); z-index: 0; }
+  37.50% { translate: calc(var(--rx) * 0.707) calc(var(--oy) + var(--ry) * -0.707); z-index: 0; }
+  41.67% { translate: calc(var(--rx) * 0.500) calc(var(--oy) + var(--ry) * -0.866); z-index: 0; }
+  45.83% { translate: calc(var(--rx) * 0.259) calc(var(--oy) + var(--ry) * -0.966); z-index: 0; }
+  50.00% { translate: calc(var(--rx) * 0.000) calc(var(--oy) + var(--ry) * -1.000); z-index: 0; }
+  54.17% { translate: calc(var(--rx) * -0.259) calc(var(--oy) + var(--ry) * -0.966); z-index: 0; }
+  58.33% { translate: calc(var(--rx) * -0.500) calc(var(--oy) + var(--ry) * -0.866); z-index: 0; }
+  62.50% { translate: calc(var(--rx) * -0.707) calc(var(--oy) + var(--ry) * -0.707); z-index: 0; }
+  66.67% { translate: calc(var(--rx) * -0.866) calc(var(--oy) + var(--ry) * -0.500); z-index: 0; }
+  70.83% { translate: calc(var(--rx) * -0.966) calc(var(--oy) + var(--ry) * -0.259); z-index: 0; }
+  75.00% { translate: calc(var(--rx) * -1.000) calc(var(--oy) + var(--ry) * -0.000); z-index: 3; }
+  79.17% { translate: calc(var(--rx) * -0.966) calc(var(--oy) + var(--ry) * 0.259); z-index: 3; }
+  83.33% { translate: calc(var(--rx) * -0.866) calc(var(--oy) + var(--ry) * 0.500); z-index: 3; }
+  87.50% { translate: calc(var(--rx) * -0.707) calc(var(--oy) + var(--ry) * 0.707); z-index: 3; }
+  91.67% { translate: calc(var(--rx) * -0.500) calc(var(--oy) + var(--ry) * 0.866); z-index: 3; }
+  95.83% { translate: calc(var(--rx) * -0.259) calc(var(--oy) + var(--ry) * 0.966); z-index: 3; }
+  100.00% { translate: calc(var(--rx) * -0.000) calc(var(--oy) + var(--ry) * 1.000); z-index: 3; }
+}
 .egg-guess {                 /* paused guessing game token (see README) */
   position: absolute;
   z-index: 2;
@@ -314,6 +354,7 @@ main { padding: 3.5rem 0 4rem; }
 /* No floating for visitors who have asked their device to reduce motion */
 @media (prefers-reduced-motion: reduce) {
   .ball, .egg-guess { animation: none; }
+  .ball { translate: var(--rx) var(--oy); }
 }
 
 /* Two-column rows: a short label on the left, content on the right.
@@ -568,9 +609,9 @@ main { padding: 3.5rem 0 4rem; }
     padding-top: 2.5rem;
   }
   .hero-text { padding-bottom: 2.5rem; }
-  .figure { justify-content: flex-start; }
-  .figure img { max-width: 14rem; }
-  .ball { width: 2rem; height: 2rem; top: 1.2rem; right: auto; left: 12rem; }
+  .figure { justify-self: start; --rx: 4.6rem; --ry: 5.1rem; --oy: 1.2rem; }
+  .figure img { width: 14rem; }
+  .ball { width: 2.1rem; height: 2.1rem; left: calc(48% - 1.05rem); top: calc(20% - 1.05rem); }
   .rows { grid-template-columns: 1fr; }
   .rows dt { line-height: 1.5; }
   .rows dd { margin-bottom: 1.1rem; }
