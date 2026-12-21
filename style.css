@@ -264,16 +264,14 @@ main { padding: 3.5rem 0 4rem; }
 /* The cut-out photo stands on the bottom edge of the blue band */
 .figure {
   position: relative;
-  isolation: isolate;          /* lets the ball pass behind the photo */
   margin: 0;
   width: fit-content;
   max-width: 100%;
   justify-self: center;
   display: flex;
   align-items: flex-end;
-  --rx: 5.6rem;                /* how far the ball swings left and right of the head */
-  --ry: 1.1rem;                /* ...and up and down: a flat loop like a halo around the top of the head */
-  --oy: 0rem;
+  --rx: 6rem;                  /* how far the ball swings left and right of the head */
+  --ry: 5.6rem;                /* ...and how high above the head it goes */
 }
 .figure img {
   position: relative;
@@ -294,39 +292,35 @@ main { padding: 3.5rem 0 4rem; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' opacity='0.9'%3E%3Cpath d='M15 4 C30 18 30 46 15 60'/%3E%3Cpath d='M49 4 C34 18 34 46 49 60'/%3E%3C/g%3E%3C/svg%3E");
   background-size: cover;
   box-shadow: 0 2px 6px rgba(20, 30, 45, 0.25);
-  left: calc(48% - 1.1rem);    /* centred on the top of the head (48% across, 5% down the photo) */
-  top: calc(5% - 1.1rem);
+  left: calc(48% - 1.1rem);    /* the swing is centred on the head (48% across, 18% down the photo) */
+  top: calc(18% - 1.1rem);
   transition: transform 0.2s ease;
-  animation: ball-orbit 10s linear infinite, ball-spin 4s linear infinite;
+  animation: ball-orbit 8s linear infinite alternate, ball-spin 10s linear infinite;
 }
 .ball:hover { transform: scale(1.25); }
 @keyframes ball-spin { to { rotate: 360deg; } }
-@keyframes ball-orbit {
-  0.00% { translate: calc(var(--rx) * 0.000) calc(var(--oy) + var(--ry) * 1.000); z-index: 3; }
-  4.17% { translate: calc(var(--rx) * 0.259) calc(var(--oy) + var(--ry) * 0.966); z-index: 3; }
-  8.33% { translate: calc(var(--rx) * 0.500) calc(var(--oy) + var(--ry) * 0.866); z-index: 3; }
-  12.50% { translate: calc(var(--rx) * 0.707) calc(var(--oy) + var(--ry) * 0.707); z-index: 3; }
-  16.67% { translate: calc(var(--rx) * 0.866) calc(var(--oy) + var(--ry) * 0.500); z-index: 3; }
-  20.83% { translate: calc(var(--rx) * 0.966) calc(var(--oy) + var(--ry) * 0.259); z-index: 3; }
-  25.00% { translate: calc(var(--rx) * 1.000) calc(var(--oy) + var(--ry) * 0.000); z-index: 3; }
-  29.17% { translate: calc(var(--rx) * 0.966) calc(var(--oy) + var(--ry) * -0.259); z-index: 0; }
-  33.33% { translate: calc(var(--rx) * 0.866) calc(var(--oy) + var(--ry) * -0.500); z-index: 0; }
-  37.50% { translate: calc(var(--rx) * 0.707) calc(var(--oy) + var(--ry) * -0.707); z-index: 0; }
-  41.67% { translate: calc(var(--rx) * 0.500) calc(var(--oy) + var(--ry) * -0.866); z-index: 0; }
-  45.83% { translate: calc(var(--rx) * 0.259) calc(var(--oy) + var(--ry) * -0.966); z-index: 0; }
-  50.00% { translate: calc(var(--rx) * 0.000) calc(var(--oy) + var(--ry) * -1.000); z-index: 0; }
-  54.17% { translate: calc(var(--rx) * -0.259) calc(var(--oy) + var(--ry) * -0.966); z-index: 0; }
-  58.33% { translate: calc(var(--rx) * -0.500) calc(var(--oy) + var(--ry) * -0.866); z-index: 0; }
-  62.50% { translate: calc(var(--rx) * -0.707) calc(var(--oy) + var(--ry) * -0.707); z-index: 0; }
-  66.67% { translate: calc(var(--rx) * -0.866) calc(var(--oy) + var(--ry) * -0.500); z-index: 0; }
-  70.83% { translate: calc(var(--rx) * -0.966) calc(var(--oy) + var(--ry) * -0.259); z-index: 0; }
-  75.00% { translate: calc(var(--rx) * -1.000) calc(var(--oy) + var(--ry) * -0.000); z-index: 3; }
-  79.17% { translate: calc(var(--rx) * -0.966) calc(var(--oy) + var(--ry) * 0.259); z-index: 3; }
-  83.33% { translate: calc(var(--rx) * -0.866) calc(var(--oy) + var(--ry) * 0.500); z-index: 3; }
-  87.50% { translate: calc(var(--rx) * -0.707) calc(var(--oy) + var(--ry) * 0.707); z-index: 3; }
-  91.67% { translate: calc(var(--rx) * -0.500) calc(var(--oy) + var(--ry) * 0.866); z-index: 3; }
-  95.83% { translate: calc(var(--rx) * -0.259) calc(var(--oy) + var(--ry) * 0.966); z-index: 3; }
-  100.00% { translate: calc(var(--rx) * -0.000) calc(var(--oy) + var(--ry) * 1.000); z-index: 3; }
+@keyframes ball-orbit {   /* swings from beside one ear, over the top of the head, to the other, and back */
+  0% { translate: calc(var(--rx) * -0.985) calc(var(--ry) * 0.174); }
+  5% { translate: calc(var(--rx) * -0.988) calc(var(--ry) * 0.152); }
+  10% { translate: calc(var(--rx) * -0.996) calc(var(--ry) * 0.089); }
+  15% { translate: calc(var(--rx) * -1.000) calc(var(--ry) * -0.016); }
+  20% { translate: calc(var(--rx) * -0.987) calc(var(--ry) * -0.158); }
+  25% { translate: calc(var(--rx) * -0.944) calc(var(--ry) * -0.330); }
+  30% { translate: calc(var(--rx) * -0.855) calc(var(--ry) * -0.518); }
+  35% { translate: calc(var(--rx) * -0.712) calc(var(--ry) * -0.702); }
+  40% { translate: calc(var(--rx) * -0.514) calc(var(--ry) * -0.858); }
+  45% { translate: calc(var(--rx) * -0.270) calc(var(--ry) * -0.963); }
+  50% { translate: calc(var(--rx) * -0.000) calc(var(--ry) * -1.000); }
+  55% { translate: calc(var(--rx) * 0.270) calc(var(--ry) * -0.963); }
+  60% { translate: calc(var(--rx) * 0.514) calc(var(--ry) * -0.858); }
+  65% { translate: calc(var(--rx) * 0.712) calc(var(--ry) * -0.702); }
+  70% { translate: calc(var(--rx) * 0.855) calc(var(--ry) * -0.518); }
+  75% { translate: calc(var(--rx) * 0.944) calc(var(--ry) * -0.330); }
+  80% { translate: calc(var(--rx) * 0.987) calc(var(--ry) * -0.158); }
+  85% { translate: calc(var(--rx) * 1.000) calc(var(--ry) * -0.016); }
+  90% { translate: calc(var(--rx) * 0.996) calc(var(--ry) * 0.089); }
+  95% { translate: calc(var(--rx) * 0.988) calc(var(--ry) * 0.152); }
+  100% { translate: calc(var(--rx) * 0.985) calc(var(--ry) * 0.174); }
 }
 .egg-guess {                 /* paused guessing game token (see README) */
   position: absolute;
@@ -354,7 +348,7 @@ main { padding: 3.5rem 0 4rem; }
 /* No floating for visitors who have asked their device to reduce motion */
 @media (prefers-reduced-motion: reduce) {
   .ball, .egg-guess { animation: none; }
-  .ball { translate: var(--rx) var(--oy); }
+  .ball { translate: var(--rx) 0; }
 }
 
 /* Two-column rows: a short label on the left, content on the right.
@@ -609,9 +603,9 @@ main { padding: 3.5rem 0 4rem; }
     padding-top: 2.5rem;
   }
   .hero-text { padding-bottom: 2.5rem; }
-  .figure { justify-self: start; --rx: 3.9rem; --ry: 0.8rem; }
+  .figure { justify-self: start; --rx: 4.2rem; --ry: 3.9rem; }
   .figure img { width: 14rem; }
-  .ball { width: 1.8rem; height: 1.8rem; left: calc(48% - 0.9rem); top: calc(5% - 0.9rem); }
+  .ball { width: 1.8rem; height: 1.8rem; left: calc(48% - 0.9rem); top: calc(18% - 0.9rem); }
   .rows { grid-template-columns: 1fr; }
   .rows dt { line-height: 1.5; }
   .rows dd { margin-bottom: 1.1rem; }
