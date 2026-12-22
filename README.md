@@ -16,6 +16,7 @@ Personal academic website of Jose Arellano Martorellet. Plain HTML and CSS, no b
 | `style.css` | All colors, fonts, and spacing (colors are at the top) |
 | `images/` | `portrait.webp` (cut-out photo on the About page), `profile.jpg` (photo shown when the site is shared on social media), `favicon.png`, `favicon-32.png` and `apple-touch-icon.png` (browser-tab and phone home-screen icon: the scientist emoji from Noto Emoji, Apache License 2.0), `favicon-tennis.svg` (tab icon on the tennis page), `favicon-guess.svg` (tab icon on the guessing game), `face.png` (face on the computer's paddle in the game) |
 | `sitemap.xml`, `robots.txt` | Tell search engines which pages to index. If you add a new page, add its address to `sitemap.xml` |
+| `alma.html` | Private Spanish page for guessing Alma's birth date (link only; see the section near the end) |
 | `CNAME` | Tells GitHub Pages to serve the site at josearellanom.com. Don't delete it |
 
 ## Before you publish
@@ -123,3 +124,25 @@ match /counters/{id} {
 ## Visitor stats
 
 Visits are counted with GoatCounter (no cookies). Dashboard: https://josearellanom.goatcounter.com. The snippet is the last `<script>` before `</body>` on index, research, cv, experiments, experiments-es, and tennis. Add the same line to any new page you want counted.
+
+## "¿Cuándo llegará Alma?" (private page)
+
+`alma.html` is a Spanish page where family and friends guess Alma's birth date. It is not linked from the site, not listed in `sitemap.xml`, and asks search engines not to index it, so people reach it only through the link josearellanom.com/alma.html. (The file is still visible to anyone who browses this public GitHub repository.)
+
+- Guesses are stored in Firebase, collection `alma` (name, date, time sent). To remove one, delete its document in the Firebase console.
+- The date range and due date are `START`, `END` and `DUE` at the top of the page's script.
+- **Firestore rules:** the `alma` block below must be inside your rules, next to the `scores` block:
+
+```
+match /alma/{id} {
+  allow read: if true;
+  allow create: if request.resource.data.keys().hasOnly(['name', 'date', 'createdAt'])
+    && request.resource.data.name is string
+    && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+    && request.resource.data.date is string
+    && request.resource.data.date.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+    && request.resource.data.date >= '2026-12-22' && request.resource.data.date <= '2027-01-15'
+    && request.resource.data.createdAt == request.time;
+  allow update, delete: if false;
+}
+```

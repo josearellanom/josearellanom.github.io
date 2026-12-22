@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Private page: not linked from the site, not in sitemap.xml, and kept out of search engines -->
+<meta name="robots" content="noindex, nofollow">
+<title>¿Cuándo llegará Alma?</title>
+<style>
+:root{color-scheme:light;--ink:#443c39;--muted:#81736e;--accent:#a65f57;--line:#eaded8;--paper:#fffdfa;--selected:#a65f57}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f1eb;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.5}
+main{max-width:450px;margin:0 auto;padding:30px 18px 40px}
+h1{font-family:Georgia,serif;font-size:35px;font-weight:400;line-height:1.13;margin:9px 0 10px;letter-spacing:-1px}
+header{text-align:center;margin-bottom:23px}
+header p{margin:0;color:var(--muted);font-size:15px}
+.star{color:var(--accent);font-size:25px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 4px 18px #634a3510}
+.month{font-size:16px;font-weight:650;text-align:center;margin:2px 0 11px}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekday{color:var(--muted);font-size:11px;text-align:center;padding-bottom:3px}
+.calendar button,.blank{height:39px;min-width:0}
+.calendar button{font:inherit;font-weight:550;border:1px solid var(--line);background:#fff9f5;color:var(--ink);border-radius:9px;cursor:pointer;position:relative}
+.calendar button:disabled{border-color:transparent;background:transparent;color:#bdb2ac;cursor:default;font-weight:400}
+.calendar button[aria-pressed=true]{background:var(--selected);border-color:var(--selected);color:white}
+.calendar button:focus-visible,input:focus-visible,.submit:focus-visible{outline:3px solid #cf9f86;outline-offset:2px}
+.due:after{content:'';position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;background:var(--accent);border-radius:50%}
+.due[aria-pressed=true]:after{background:white}
+.monthblock+.monthblock{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}
+.duekey{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);vertical-align:middle;margin-right:4px}
+.field{margin-top:18px}
+label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
+input{width:100%;font:inherit;background:white;border:1px solid #d7c5ba;border-radius:10px;padding:12px 13px;color:var(--ink)}
+.selection{font-size:13px;text-align:center;color:var(--accent);margin:15px 0 0;min-height:20px}
+.submit{width:100%;border:0;border-radius:11px;padding:13px;font:inherit;font-weight:650;background:var(--accent);color:white;cursor:pointer;margin-top:11px}
+.submit:disabled{opacity:.55;cursor:default}
+.status{text-align:center;font-size:13px;margin:12px 0 0;min-height:0}
+.status:empty{display:none}
+.error{color:#a33333}
+.guesses{margin-top:20px;padding:16px 18px}
+.guesses h2{font-size:16px;margin:0 0 8px}
+.guess{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.guess span:first-child{overflow-wrap:anywhere}
+.guess span:last-child{color:var(--muted);white-space:nowrap}
+.empty{font-size:13px;color:var(--muted);margin:0}
+.foot{font-size:11px;text-align:center;color:var(--muted);margin:13px 0 0}
+@media(max-width:350px){main{padding:18px 10px}.card{padding:12px}.calendar{gap:3px}.calendar button,.blank{height:34px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="star" aria-hidden="true">✧</div>
+  <h1>¿Cuándo llegará Alma?</h1>
+  <p>¡Elige una fecha y haz tu predicción!</p>
+</header>
+
+<form class="card" id="form">
+  <div id="months"></div>
+  <p class="duekey"><span class="dot"></span>Fecha prevista: 3 de enero</p>
+  <div class="field">
+    <label for="name">Tu nombre</label>
+    <input id="name" maxlength="60" required placeholder="Escribe tu nombre" autocomplete="given-name">
+  </div>
+  <p class="selection" id="selection" aria-live="polite">Elige una fecha arriba</p>
+  <button class="submit" id="submit" type="submit" disabled>Enviar predicción</button>
+  <p class="status" id="status" role="status"></p>
+</form>
+
+<section class="card guesses" aria-labelledby="guesses-title">
+  <h2 id="guesses-title">Las predicciones de todos <span id="count"></span></h2>
+  <div id="guesses"><p class="empty">Cargando predicciones…</p></div>
+</section>
+<p class="foot" id="foot">Todos pueden ver las predicciones. Basta con tu nombre de pila.</p>
+</main>
+
+<script type="module">
+// Predictions are stored in the site's Firebase project, collection "alma" (see README).
+const firebaseConfig = {
+  apiKey: "AIzaSyCilMsKrX7nEbJR-i55TqqTV_M6qsiJTag",
+  authDomain: "josearellanom-tennis.firebaseapp.com",
+  projectId: "josearellanom-tennis",
+  storageBucket: "josearellanom-tennis.firebasestorage.app",
+  messagingSenderId: "300754349668",
+  appId: "1:300754349668:web:7289dfe8fcb24671747971"
+};
+const START = '2026-12-22', END = '2027-01-15', DUE = '2027-01-03';
+
+const $ = id => document.getElementById(id);
+let picked = '', busy = false, db = null, fs = null;
+const format = (s, opts = { month: 'long', day: 'numeric' }) =>
+  new Intl.DateTimeFormat('es', { ...opts, timeZone: 'UTC' }).format(new Date(s + 'T12:00:00Z'));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function renderMonth(y, m) {
+  const section = document.createElement('section');
+  section.className = 'monthblock';
+  const h = document.createElement('h2');
+  h.className = 'month';
+  h.textContent = cap(new Intl.DateTimeFormat('es', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)))) + ' ' + y;
+  section.append(h);
+  const grid = document.createElement('div');
+  grid.className = 'calendar';
+  for (const w of ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']) {
+    const el = document.createElement('span');
+    el.className = 'weekday';
+    el.textContent = w;
+    grid.append(el);
+  }
+  const firstDay = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;   // weeks start on Monday
+  for (let i = 0; i < firstDay; i++) {
+    const b = document.createElement('span');
+    b.className = 'blank';
+    grid.append(b);
+  }
+  for (let d = 1; d <= new Date(Date.UTC(y, m, 0)).getUTCDate(); d++) {
+    const s = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = d;
+    b.dataset.date = s;
+    b.disabled = s < START || s > END;
+    b.setAttribute('aria-label', format(s, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (s === DUE ? ', fecha prevista' : ''));
+    b.setAttribute('aria-pressed', 'false');
+    if (s === DUE) b.classList.add('due');
+    b.addEventListener('click', () => {
+      picked = s;
+      document.querySelectorAll('[data-date]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.date === s)));
+      $('selection').textContent = 'Tu predicción: ' + format(s, { weekday: 'long', month: 'long', day: 'numeric' });
+      $('status').textContent = '';
+      update();
+    });
+    grid.append(b);
+  }
+  section.append(grid);
+  $('months').append(section);
+}
+renderMonth(2026, 12);
+renderMonth(2027, 1);
+
+function update() { $('submit').disabled = busy || !picked || !$('name').value.trim() || !db; }
+$('name').addEventListener('input', update);
+
+function renderList(list) {
+  const target = $('guesses');
+  target.replaceChildren();
+  $('count').textContent = list.length ? '(' + list.length + ')' : '';
+  if (!list.length) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = '¡Todavía no hay predicciones. Haz la primera!';
+    target.append(p);
+    return;
+  }
+  for (const item of list.slice().sort((a, b) => a.date.localeCompare(b.date))) {
+    const row = document.createElement('div');
+    row.className = 'guess';
+    const name = document.createElement('span');
+    name.textContent = item.name;          // textContent, so names can't inject HTML
+    const date = document.createElement('span');
+    date.textContent = format(item.date);
+    row.append(name, date);
+    target.append(row);
+  }
+}
+
+async function loadList() {
+  const snap = await fs.getDocs(fs.collection(db, 'alma'));
+  renderList(snap.docs.map(d => d.data()));
+}
+
+async function init() {
+  try {
+    const app = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    fs = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    db = fs.getFirestore(app.initializeApp(firebaseConfig));
+    await loadList();
+  } catch (err) {
+    console.error(err);
+    $('guesses').replaceChildren();
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'No se pudieron cargar las predicciones. Vuelve a cargar la página para intentarlo de nuevo.';
+    $('guesses').append(p);
+  }
+  update();
+}
+init();
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('name').value.trim().slice(0, 60), date = picked;
+  if (busy || !date || !name || !db) return;
+  busy = true;
+  update();
+  $('status').className = 'status';
+  $('status').textContent = 'Guardando…';
+  try {
+    await fs.addDoc(fs.collection(db, 'alma'), { name, date, createdAt: fs.serverTimestamp() });
+    await loadList();
+    $('status').textContent = '¡Tu predicción quedó registrada! ♡';
+    $('name').value = '';
+    picked = '';
+    document.querySelectorAll('[data-date]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    $('selection').textContent = 'Elige una fecha arriba';
+  } catch (err) {
+    console.error(err);
+    $('status').className = 'status error';
+    $('status').textContent = 'No se pudo guardar. Inténtalo de nuevo.';
+  }
+  busy = false;
+  update();
+});
+</script>
+</body>
+</html>
