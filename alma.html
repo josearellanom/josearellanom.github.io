@@ -58,7 +58,7 @@ input{width:100%;font:inherit;background:white;border:1px solid #d7c5ba;border-r
 
 <form class="card" id="form">
   <div id="months"></div>
-  <p class="duekey"><span class="dot"></span>Fecha prevista: 3 de enero</p>
+  <p class="duekey"><span class="dot"></span>40 semanas: 3 de enero</p>
   <div class="field">
     <label for="name">Tu nombre</label>
     <input id="name" maxlength="60" required placeholder="Escribe tu nombre" autocomplete="given-name">
@@ -121,7 +121,7 @@ function renderMonth(y, m) {
     b.textContent = d;
     b.dataset.date = s;
     b.disabled = s < START || s > END;
-    b.setAttribute('aria-label', format(s, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (s === DUE ? ', fecha prevista' : ''));
+    b.setAttribute('aria-label', format(s, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (s === DUE ? ', 40 semanas' : ''));
     b.setAttribute('aria-pressed', 'false');
     if (s === DUE) b.classList.add('due');
     b.addEventListener('click', () => {
