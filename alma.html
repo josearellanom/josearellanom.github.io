@@ -15,6 +15,10 @@ h1{font-family:Georgia,serif;font-size:35px;font-weight:400;line-height:1.13;mar
 header{text-align:center;margin-bottom:23px}
 header p{margin:0;color:var(--muted);font-size:15px}
 .star{color:var(--accent);font-size:25px}
+.faces{display:flex;justify-content:center;align-items:flex-end;margin-bottom:6px}
+.faces img{height:118px;width:auto;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 4px 8px #634a3526)}
+.face-her{transform:rotate(-7deg);margin-right:-6px}
+.face-him{transform:rotate(6deg);margin-left:-6px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 4px 18px #634a3510}
 .month{font-size:16px;font-weight:650;text-align:center;margin:2px 0 11px}
 .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -51,7 +55,10 @@ input{width:100%;font:inherit;background:white;border:1px solid #d7c5ba;border-r
 <body>
 <main>
 <header>
-  <div class="star" aria-hidden="true">✧</div>
+  <div class="faces" aria-hidden="true">
+    <img src="images/alma/her.webp" alt="" width="210" height="260" class="face-her">
+    <img src="images/alma/him.webp" alt="" width="249" height="260" class="face-him">
+  </div>
   <h1>¿Cuándo llegará Alma?</h1>
   <p>¡Elige una fecha y haz tu predicción!</p>
 </header>

@@ -131,6 +131,7 @@ Visits are counted with GoatCounter (no cookies). Dashboard: https://josearellan
 
 - Guesses are stored in Firebase, collection `alma` (name, date, time sent). To remove one, delete its document in the Firebase console.
 - The date range and due date are `START`, `END` and `DUE` at the top of the page's script.
+- The two sticker faces at the top are `images/alma/her.webp` and `images/alma/him.webp`.
 - **Firestore rules:** the `alma` block below must be inside your rules, next to the `scores` block:
 
 ```
