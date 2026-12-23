@@ -30,6 +30,18 @@ header p{margin:0;color:var(--muted);font-size:15px}
 .calendar button:focus-visible,input:focus-visible,.submit:focus-visible{outline:3px solid #cf9f86;outline-offset:2px}
 .due:after{content:'';position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;background:var(--accent);border-radius:50%}
 .due[aria-pressed=true]:after{background:white}
+.calendar button.c1{background:#f7e4df}
+.calendar button.c2{background:#f0cfc7}
+.calendar button.c3{background:#e8b8ad}
+.calendar button[data-count]:before{content:attr(data-count);position:absolute;top:-6px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ink);color:#fff;font-size:10px;font-weight:650;line-height:16px;text-align:center}
+.calendar button[aria-pressed=true].c1,.calendar button[aria-pressed=true].c2,.calendar button[aria-pressed=true].c3{background:var(--selected)}
+.summary{display:grid;gap:4px;font-size:13px;margin:0 0 12px}
+.summary:empty{display:none}
+.summary p{margin:0}
+.summary b{font-weight:650}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.team{background:#fff9f5;border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;font-size:12px;color:var(--muted);line-height:1.3}
+.team strong{display:block;font-size:20px;color:var(--ink);font-weight:650}
 .monthblock+.monthblock{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}
 .duekey{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
 .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);vertical-align:middle;margin-right:4px}
@@ -77,6 +89,7 @@ input{width:100%;font:inherit;background:white;border:1px solid #d7c5ba;border-r
 
 <section class="card guesses" aria-labelledby="guesses-title">
   <h2 id="guesses-title">Las predicciones de todos <span id="count"></span></h2>
+  <div id="summary" class="summary"></div>
   <div id="guesses"><p class="empty">Cargando predicciones…</p></div>
 </section>
 <p class="foot" id="foot">Todos pueden ver las predicciones. Basta con tu primer nombre.</p>
@@ -134,7 +147,7 @@ function renderMonth(y, m) {
     b.addEventListener('click', () => {
       picked = s;
       document.querySelectorAll('[data-date]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.date === s)));
-      $('selection').textContent = 'Tu predicción: ' + format(s, { weekday: 'long', month: 'long', day: 'numeric' });
+      showSelection(s);
       $('status').textContent = '';
       update();
     });
@@ -146,10 +159,67 @@ function renderMonth(y, m) {
 renderMonth(2026, 12);
 renderMonth(2027, 1);
 
+let all = [];   // every prediction, as loaded from Firebase
+
+function namesFor(date) { return all.filter(g => g.date === date).map(g => g.name); }
+function joinNames(n) { return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1]; }
+
+function showSelection(s) {
+  const others = namesFor(s);
+  $('selection').textContent = 'Tu predicción: ' + format(s, { weekday: 'long', month: 'long', day: 'numeric' }) +
+    (others.length ? '. También lo ' + (others.length === 1 ? 'eligió ' : 'eligieron ') + joinNames(others) + '.' : '. ¡Nadie más eligió este día!');
+}
+
+// Numbers and shading on the calendar: how many people picked each day
+function paintCounts() {
+  document.querySelectorAll('[data-date]').forEach(b => {
+    const n = namesFor(b.dataset.date).length;
+    b.classList.remove('c1', 'c2', 'c3');
+    if (n) { b.dataset.count = n; b.classList.add(n >= 3 ? 'c3' : 'c' + n); } else delete b.dataset.count;
+    const base = b.getAttribute('aria-label').replace(/, \d+ predicci(ón|ones)$/, '');
+    b.setAttribute('aria-label', base + (n ? ', ' + n + (n === 1 ? ' predicción' : ' predicciones') : ''));
+  });
+}
+
+// Summary above the list: most popular day, earliest and latest guesses, average, and teams
+function renderSummary() {
+  const box = $('summary');
+  box.replaceChildren();
+  if (!all.length) return;
+  const line = (label, text) => { const p = document.createElement('p'); const b = document.createElement('b'); b.textContent = label + ' '; p.append(b, text); box.append(p); };
+  const counts = {};
+  all.forEach(g => counts[g.date] = (counts[g.date] || 0) + 1);
+  const max = Math.max(...Object.values(counts));
+  const top = Object.keys(counts).filter(d => counts[d] === max).sort();
+  const dates = all.map(g => g.date).sort();
+  const first = dates[0], last = dates[dates.length - 1];
+  const days = all.map(g => Date.parse(g.date + 'T12:00:00Z'));
+  const avg = new Date(days.reduce((a, b) => a + b, 0) / days.length).toISOString().slice(0, 10);
+  line('Día favorito:', joinNames(top.map(d => format(d))) + ' (' + max + (max === 1 ? ' voto' : ' votos') + ')');
+  line('La más temprana:', format(first) + ' (' + joinNames(namesFor(first)) + ')');
+  line('La más tardía:', format(last) + ' (' + joinNames(namesFor(last)) + ')');
+  line('Promedio del grupo:', format(avg));
+  const teams = document.createElement('div');
+  teams.className = 'teams';
+  [['Equipo adelantada', all.filter(g => g.date < DUE).length],
+   ['Equipo puntual', all.filter(g => g.date === DUE).length],
+   ['Equipo tardona', all.filter(g => g.date > DUE).length]].forEach(([name, n]) => {
+    const t = document.createElement('div'); t.className = 'team';
+    const strong = document.createElement('strong'); strong.textContent = n;
+    t.append(strong, name);
+    teams.append(t);
+  });
+  box.append(teams);
+}
+
 function update() { $('submit').disabled = busy || !picked || !$('name').value.trim() || !db; }
 $('name').addEventListener('input', update);
 
 function renderList(list) {
+  all = list;
+  paintCounts();
+  renderSummary();
+  if (picked) showSelection(picked);
   const target = $('guesses');
   target.replaceChildren();
   $('count').textContent = list.length ? '(' + list.length + ')' : '';
