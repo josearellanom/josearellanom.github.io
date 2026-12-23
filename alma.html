@@ -34,6 +34,9 @@ header p{margin:0;color:var(--muted);font-size:15px}
 .calendar button.c2{background:#f0cfc7}
 .calendar button.c3{background:#e8b8ad}
 .calendar button[data-count]:before{content:attr(data-count);position:absolute;top:-6px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ink);color:#fff;font-size:10px;font-weight:650;line-height:16px;text-align:center}
+.calendar button.past{color:#b4a7a1;text-decoration:line-through;background:linear-gradient(to top right,transparent calc(50% - 0.75px),#cdbfb8 50%,transparent calc(50% + 0.75px))}
+.calendar button.past[data-count]:before{background:#b4a7a1}
+.guess.out span{color:#b4a7a1;text-decoration:line-through}
 .calendar button[aria-pressed=true].c1,.calendar button[aria-pressed=true].c2,.calendar button[aria-pressed=true].c3{background:var(--selected)}
 .summary{display:grid;gap:4px;font-size:13px;margin:0 0 12px}
 .summary:empty{display:none}
@@ -106,6 +109,9 @@ const firebaseConfig = {
   appId: "1:300754349668:web:7289dfe8fcb24671747971"
 };
 const START = '2026-12-22', END = '2027-01-15', DUE = '2027-01-03';
+// Today in the visitor's own time zone: days before it are crossed out and can't be picked
+const now = new Date();
+const TODAY = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 const $ = id => document.getElementById(id);
 let picked = '', busy = false, db = null, fs = null;
@@ -140,7 +146,8 @@ function renderMonth(y, m) {
     b.type = 'button';
     b.textContent = d;
     b.dataset.date = s;
-    b.disabled = s < START || s > END;
+    b.disabled = s < START || s > END || s < TODAY;
+    if (s >= START && s < TODAY) b.classList.add('past');
     b.setAttribute('aria-label', format(s, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (s === DUE ? ', 40 semanas' : ''));
     b.setAttribute('aria-pressed', 'false');
     if (s === DUE) b.classList.add('due');
@@ -232,7 +239,7 @@ function renderList(list) {
   }
   for (const item of list.slice().sort((a, b) => a.date.localeCompare(b.date))) {
     const row = document.createElement('div');
-    row.className = 'guess';
+    row.className = item.date < TODAY ? 'guess out' : 'guess';   // crossed out once that day has passed
     const name = document.createElement('span');
     name.textContent = item.name;          // textContent, so names can't inject HTML
     const date = document.createElement('span');
